@@ -82,10 +82,11 @@ Copy or upload the solver-facing `.cost-only.bin` artifact so `download_file_if_
 | `444-phase1-ranked`, `444-centers`, `444-pair-all-edges` | 4x4 ranked phase 1, all-center 70^3, all-edge pairing | `ida_search_444_phase1`, `ida_search_444_phase2` |
 | `555-phase1` … `555-phase6` | 5x5 ranked cost arrays | dedicated phase 1–6 C searchers |
 | `555-lr-joint` | Joint LR t-center and x-center table, 46,935 t classes × 735,471 x ranks, one nibble per cell, 17,259,665,693 bytes. The C builder (`build-555-lr-joint.c`) holds 34.5 GB while it runs. Not part of `make 555` or the solver's `make 555-tables` | `ida_search_555_centers_stage --lr-joint-cost` (solver) |
-| `666-phase1` | Stage LR inner x-centers | `ida_search_666_centers_stage` |
-| `666-phase2` | Stage UD inner x-centers while pairing LR obliques | `ida_search_666_centers_stage` |
-| `666-phase2-lr-bars` | Symmetry-reduced depth-3 LR oblique bar hash | `ida_search_666_centers_stage --lr-bar-cost` |
-| `666-phase2-orbit1` | Even and odd orbit-1 distances for the same UD inner x-centers | `ida_search_666_centers_stage` |
+| `666-phase2` | UD inner x-centers staged, read once per axis as a phase-1 lower bound, and the low-memory phase-2 center table | `ida_search_666_centers_stage --stage-inner-x --inner-x-axis-cost`, `--stage-ud-inner-x-pair-lr-obliques --ud-inner-x-cost` |
+| `666-lr-oblique-pair` | Joint left and right LR oblique table for phase 2, one row per left-oblique symmetry class (92,247 rows, 33,916,035,311 cells), two bits per cell (depth mod 3), 8,479,012,924 bytes. The C builder (`build-666-lr-oblique-pair.c`) holds about 34 GB while it runs. Not part of `make 666` | `ida_search_666_centers_stage --stage-lr-centers --lr-oblique-pair-cost` |
+| `666-phase1` | Low-memory phase 1: stage LR inner x-centers | `ida_search_666_centers_stage --stage-lr-inner-x` |
+| `666-phase2-lr-bars` | Low-memory phase 2: symmetry-reduced depth-3 LR oblique bar hash | `ida_search_666_centers_stage --lr-bar-cost` |
+| `666-phase2-orbit1` | Low-memory phase 2: even and odd orbit-1 distances for the UD inner x-centers | `ida_search_666_centers_stage` |
 | `666-phase4-orbit0` | Even and odd orbit-0 distances for the three 6x6 UD pair tables | `ida_search_666_centers_stage` |
 | `777-phase2-orbit1` | Even and odd orbit-1 distances for 7x7 UD inner t/x centers | `ida_search_777_centers_stage` |
 | `777-phase5-6-orbit0` | Even and odd orbit-0 distances for the six 7x7 UD pair tables | `ida_search_777_UD_centers_stage` |
@@ -98,6 +99,8 @@ Copy or upload the solver-facing `.cost-only.bin` artifact so `download_file_if_
 | `777-phase8-inner-interaction` | 70^4 UD/FB inners, phase 8 moves, one goal | `ida_search_777_daisy_centers` |
 | `777-phase8-ud-inner-fb-obliques` | 70^5 UD inners plus FB obliques, 70 paired-bar goals, phase 8 moves | `ida_search_777_daisy_centers` |
 | `777-phase8-fb-inner-ud-obliques` | 70^5 FB inners plus UD obliques, 70 paired-bar goals, phase 8 moves | `ida_search_777_daisy_centers` |
+
+`666-lr-oblique-pair` is a separate job, not part of `make 666` or the solver's `make 666-tables`. A solver whose machine cannot hold it in RAM uses the low-memory phases instead.
 
 `666-phase2-lr-bars` is a separate job, not part of `make 666`. The solver's `make 666-tables` builds this file into the solver's `lookup-tables/` along with the other 6x6 tables.
 

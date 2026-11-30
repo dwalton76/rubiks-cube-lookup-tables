@@ -16,8 +16,12 @@ from rubikscubelookuptables.localbuild import (
 SOLVER = Path(__file__).resolve().parents[2] / "rubiks-cube-NxNxN-solver" / "rubikscubennnsolver"
 # Built by the C bar searcher, not a BFS class. make 666-tables builds it too.
 C_ONLY = {LR_BAR_FILENAME}
-# Built by `make 555-lr-joint` (about 36 GB of RAM), which `make 555` leaves out.
-SEPARATE_TARGET = {"lookup-table-5x5x5-step13-LR-t-x-centers-joint.sym-nibble.bin"}
+# Built by `make 555-lr-joint` and `make 666-lr-oblique-pair` (about 36 GB of
+# RAM each), which `make 555` and `make 666` leave out.
+SEPARATE_TARGET = {
+    "lookup-table-5x5x5-step13-LR-t-x-centers-joint.sym-nibble.bin",
+    "lookup-table-6x6x6-phase2-LR-oblique-pair.sym-mod3.bin",
+}
 
 
 def _solver_table_names():
