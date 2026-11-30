@@ -56,10 +56,13 @@ def _ranked_inner_x_axis_starting_state(axis):
 
 
 # ==================================================
-# phases 1 and 2
-# phase 1 stages LR inner x; phase 2 stages UD inner x while pairing LR obliques.
-# Phase 2 cannot use 3Uw/3Dw/3Fw/3Bw quarters, so those are out of the parity
-# tables too. Orbit 1 flips only on 3Lw and 3Rw quarters.
+# phase 1, and the low-memory phases 1 and 2
+# Phase 1 reads the UD inner-x table once per axis as a lower bound. The
+# low-memory phases replace phases 1 and 2 when the LR oblique pair table does
+# not fit in RAM: phase 1 stages LR inner x; phase 2 stages UD inner x while
+# pairing LR obliques. That phase 2 cannot use 3Uw/3Dw/3Fw/3Bw quarters, so
+# those are out of the parity tables too. Orbit 1 flips only on 3Lw and 3Rw
+# quarters.
 # ==================================================
 PHASE2_PRESERVE_LR_INNER_X_ILLEGAL_MOVES = (
     "3Uw",
@@ -280,7 +283,7 @@ class Build666Phase2UDInnerXOrbit1Parity(BFS):
 
 
 # ==================================================
-# phase 4
+# phase 3
 # stage UD left/right obliques and outer x-centers
 # ==================================================
 # fmt: off
@@ -699,7 +702,7 @@ class Build666Phase4RightOuterXOrbit0Parity(Build666Phase3UDRightObliqueOuterXCe
 
 
 # ==================================================
-# phase 5
+# phase 4
 # daisy-solve all remaining centers with three 70^5 ranked tables:
 # all inner-x orbits plus both obliques from one axis.
 # ==================================================

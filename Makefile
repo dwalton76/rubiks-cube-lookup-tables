@@ -6,7 +6,7 @@ clean:
 
 init: clean
 	export PYTHONPATH=/home/dwalton/rubiks-cube/rubiks-cube-NxNxN-solver/:/home/dwalton/rubiks-cube/rubiks-cube-lookup-tables/
-	rm -rf venv rubikscubelookuptables/builder-crunch-workq rubikscubelookuptables/compact-center-symmetry-cost rubikscubelookuptables/build-666-lr-oblique-bars rubikscubelookuptables/build-555-lr-joint rubikscubelookuptables/builder-find-new-states utils/pad-lines
+	rm -rf venv rubikscubelookuptables/builder-crunch-workq rubikscubelookuptables/compact-center-symmetry-cost rubikscubelookuptables/build-666-lr-oblique-bars rubikscubelookuptables/build-666-lr-oblique-pair rubikscubelookuptables/build-555-lr-joint rubikscubelookuptables/builder-find-new-states utils/pad-lines
 	gcc -O3 -o rubikscubelookuptables/builder-crunch-workq rubikscubelookuptables/builder-crunch-workq.c rubikscubelookuptables/ida_search_core.c rubikscubelookuptables/rotate_xxx.c -lm
 	gcc -O3 -o rubikscubelookuptables/compact-center-symmetry-cost rubikscubelookuptables/compact-center-symmetry-cost.c
 	gcc -O3 -o rubikscubelookuptables/builder-find-new-states rubikscubelookuptables/builder-find-new-states.c
@@ -93,10 +93,11 @@ wheel:
 
 555: 555-phase1 555-phase2 555-phase3 555-phase4 555-phase5 555-phase6
 
-# Symmetry-reduced depth-3 LR oblique bar hash for 6x6 phase 2. The searcher
-# only loads the file. This target is not part of `make 666`.
+# The C table builders below compile against the solver's move code.
 SOLVER_NNN := ../rubiks-cube-NxNxN-solver/rubikscubennnsolver
 
+# Symmetry-reduced depth-3 LR oblique bar hash for the low-memory 6x6 phase 2.
+# The searcher only loads the file. This target is not part of `make 666`.
 666-phase2-lr-bars: rubikscubelookuptables/build-666-lr-oblique-bars
 	mkdir -p lookup-tables
 	./rubikscubelookuptables/build-666-lr-oblique-bars --threads 10 --depth 3 \
@@ -120,6 +121,20 @@ rubikscubelookuptables/build-666-lr-oblique-bars: rubikscubelookuptables/build-6
 rubikscubelookuptables/build-555-lr-joint: rubikscubelookuptables/build-555-lr-joint.c $(SOLVER_NNN)/lr_joint_555.h $(SOLVER_NNN)/rotate_xxx.c $(SOLVER_NNN)/ida_search_core.c $(SOLVER_NNN)/ida_search_core.h
 	gcc -O3 -Wall -Wextra -pthread -o $@ \
 	  rubikscubelookuptables/build-555-lr-joint.c \
+	  $(SOLVER_NNN)/rotate_xxx.c \
+	  $(SOLVER_NNN)/ida_search_core.c -lm -latomic
+
+# Joint left + right LR oblique table for the 6x6 phase 2: 33,916,035,311 cells,
+# packed two bits per cell to 8,479,012,924 bytes. The build holds one byte per
+# cell, so it needs about 35 GB of free RAM. This target is not part of `make 666`.
+666-lr-oblique-pair: rubikscubelookuptables/build-666-lr-oblique-pair
+	mkdir -p lookup-tables
+	./rubikscubelookuptables/build-666-lr-oblique-pair \
+	  --output lookup-tables/lookup-table-6x6x6-phase2-LR-oblique-pair.sym-mod3.bin
+
+rubikscubelookuptables/build-666-lr-oblique-pair: rubikscubelookuptables/build-666-lr-oblique-pair.c $(SOLVER_NNN)/lr_oblique_pair_666.h $(SOLVER_NNN)/rotate_xxx.c $(SOLVER_NNN)/ida_search_core.c $(SOLVER_NNN)/ida_search_core.h
+	gcc -O3 -Wall -Wextra -pthread -o $@ \
+	  rubikscubelookuptables/build-666-lr-oblique-pair.c \
 	  $(SOLVER_NNN)/rotate_xxx.c \
 	  $(SOLVER_NNN)/ida_search_core.c -lm -latomic
 
